@@ -5,6 +5,16 @@
 > [!WARNING]
 > **仅支持 DC-ZS99 官方 V1.5。** 纯原厂相机首次安装需要更新 Flash 两次（项目公钥包 + Stage-1 loader 包）；更新中断电或接触不良可能导致相机无法开机，目前没有独立救砖工具。开始前请充满电池、备份照片，并完整阅读教程。运行 NOVA 后不再写 Flash/EEPROM，以后只需替换 SD 卡根目录的 `Z99LDR.BIN`。
 
+## 界面截图
+
+| 主页 | 胶片 4×3 网格 |
+|---|---|
+| ![主页](./home.png) | ![胶片网格](./film-grid.png) |
+| **收藏胶卷架（实心星标）** | **LUMIX 格调（14 个真实胶片/风格）** |
+| ![收藏胶卷架](./film-shelf-favorite.png) | ![LUMIX 格调](./lumix-grid.png) |
+| **Live LUT** | **关于** |
+| ![Live LUT](./live-lut.png) | ![关于](./about.png) |
+
 ## 下载与 AI 辅助安装
 
 - **完整发布包（推荐）**：[Releases](https://github.com/aq86043/zs99-nova/releases/latest) 中的 `ZS99_NOVA_AI_Install.zip`（包含预签名安装包、最终卡文件、工具、公开公钥、校验脚本和教程；**不含私钥**）
