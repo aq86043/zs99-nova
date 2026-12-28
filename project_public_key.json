@@ -1,0 +1,6 @@
+{
+  "curve": "P-256",
+  "public_key_le": "a0b8914011acc6bb901d0cb6aab288d9f6e2bfea163313573e841bc88ee98999965a80d5c4888a9cbed079a3b5afd2f96fc539c390de3f6b2dfcc29ddd34f6e3",
+  "public_key_sha256": "fc2657f67e50b68573ea28b08bde5bf9f043194b0ec43c0adb2b7eddc37989cd",
+  "note": "public half of keys/zs99_project_p256.json; private scalar stays only in keys/"
+}
