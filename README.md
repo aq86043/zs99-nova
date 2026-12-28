@@ -1,5 +1,13 @@
 > **ZS99 NOVA 是 [frxncyyy/nova](https://github.com/frxncyyy/nova) 的独立社区移植，基于 [SodaPromise/nova-on-g100d](https://github.com/SodaPromise/nova-on-g100d) 的 G100D 移植工作，由 [aq86043](https://github.com/aq86043) 适配到 Panasonic LUMIX DC-ZS99 / DC2242 官方固件 V1.5。**
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./logo-light.svg">
+    <img alt="NOVA" src="./logo-light.svg" width="420">
+  </picture>
+</p>
+
 <h3 align="center">为 Panasonic LUMIX DC-ZS99 带来胶片模拟、Live LUT、触屏与完整 NOVA 菜单</h3>
 
 <p align="center">
@@ -10,12 +18,15 @@
 </p>
 
 <p align="center">
-  <a href="#下载"><b>下载</b></a> ·
-  <a href="#界面截图"><b>界面截图</b></a> ·
+  <a href="#快速开始"><b>开始</b></a> ·
+  <a href="#主要功能"><b>特色</b></a> ·
+  <a href="./README_AI安装教程.md#5-纯原厂-zs99-v15-首次安装只做一次"><b>首次安装</b></a> ·
   <a href="#两条安装路线"><b>安装路线</b></a> ·
-  <a href="./README_AI安装教程.md"><b>AI 安装教程</b></a> ·
-  <a href="https://github.com/aq86043/zs99-nova/releases/latest"><b>Releases</b></a> ·
-  <a href="#致谢与声明"><b>致谢与声明</b></a>
+  <a href="./README_AI安装教程.md#6-可选在-sd-卡增加自己的-live-lut"><b>Live LUT</b></a> ·
+  <a href="#界面截图"><b>界面截图</b></a> ·
+  <a href="./README_AI安装教程.md#10-常见问题"><b>求助</b></a> ·
+  <a href="#ai-辅助安装"><b>给 AI 助手</b></a> ·
+  <a href="https://github.com/aq86043/zs99-nova/releases/latest"><b>Releases</b></a>
 </p>
 
 ---
@@ -39,7 +50,10 @@ NOVA 主体每次开机从 SD 卡读取，不永久替换相机系统。只有�
 | **界面设置** | |
 | ![界面设置](./interface-settings.png) | |
 
-## 下载
+<a id="快速开始"></a>
+## 快速开始
+
+### 下载
 
 - **完整发布包（推荐）**：[ZS99_NOVA_AI_Install.zip](https://github.com/aq86043/zs99-nova/releases/latest/download/ZS99_NOVA_AI_Install.zip)  
   约 300.7 MiB，包含预签名 `key/loader/restore` 安装包、最终卡文件、工具、公开公钥、校验脚本、AI 教程和截图；**不含私钥**。
@@ -70,6 +84,7 @@ ZS99 NOVA 是独立社区研究项目，与 Panasonic 无关联，也未获 Pana
 
 完整卸载请使用教程中的 `restore` 0x0155 预签名恢复包。
 
+<a id="ai-辅助安装"></a>
 ## AI 辅助安装
 
 本仓库专门为“用户 + AI 助手”准备了完整安装手册：
@@ -109,5 +124,6 @@ ZS99 NOVA 是独立社区研究项目，与 Panasonic 无关联，也未获 Pana
 
 - **NOVA 上游**：[frxncyyy/nova](https://github.com/frxncyyy/nova) 及贡献者
 - **G100D 移植**：[SodaPromise/nova-on-g100d](https://github.com/SodaPromise/nova-on-g100d)
+- **NOVA 字样 Logo**：沿用上游 NOVA / G100D 移植仓库的 NOVA wordmark
 - **ZS99 / DC2242 移植与文档**：aq86043
 - 本项目为个人研究/社区分享，与 Panasonic 无关联，不提供任何明示或暗示的担保；刷机与使用风险由使用者自行承担。
