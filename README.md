@@ -7,13 +7,15 @@
 
 ## 界面截图
 
-| 主页 | 胶片 4×3 网格 |
+| 主页（已加载 Ektar 100） | 微调 |
 |---|---|
-| ![主页](./home.png) | ![胶片网格](./film-grid.png) |
-| **收藏胶卷架（实心星标）** | **LUMIX 格调（14 个真实胶片/风格）** |
-| ![收藏胶卷架](./film-shelf-favorite.png) | ![LUMIX 格调](./lumix-grid.png) |
-| **Live LUT** | **关于** |
-| ![Live LUT](./live-lut.png) | ![关于](./about.png) |
+| ![主页——已加载 Ektar 100](./home.png) | ![微调](./fine-tune.png) |
+| **胶片 4×3 网格** | **收藏胶卷架（实心星标）** |
+| ![胶片网格](./film-grid.png) | ![收藏胶卷架](./film-shelf-favorite.png) |
+| **LUMIX 格调（14 个真实胶片/风格）** | **Live LUT（内置 328 条）** |
+| ![LUMIX 格调](./lumix-grid.png) | ![Live LUT](./live-lut.png) |
+| **界面设置** | |
+| ![界面设置](./interface-settings.png) | |
 
 ## 下载与 AI 辅助安装
 
