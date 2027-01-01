@@ -42,7 +42,7 @@
 |---|---|
 | ![主页](./v11-home.png) | ![HDF高光扩散柔化](./v11-hdf-diffusion.png) |
 | **微调：颗粒** | **微调：水印** |
-| ![颗粒](./v11-finetune-grain.png) | ![水印](./v11-finetune-watermark.png) |
+| ![颗粒](./v11-finetune-grain.png) | ![水印](./v11-finetune-watermark-picker.png) |
 | **卡上 LUT 设置** | **胶片 · 徕卡 · 列表** |
 | ![卡上 LUT](./v11-card-lut.png) | ![徕卡列表](./v11-film-leica-list.png) |
 | **胶片 · 徕卡 · 横排** | **胶片 · 理光GR · 列表** |
