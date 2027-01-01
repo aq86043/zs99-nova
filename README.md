@@ -58,7 +58,7 @@
 - **完整 AI 安装/升级包（推荐）**：[ZS99_NOVA_AI_Install.zip](https://github.com/aq86043/zs99-nova/releases/latest/download/ZS99_NOVA_AI_Install.zip)
   - 约 **300.7 MiB**，包含预签名 `key / loader / restore` 安装包、四个最终卡文件、教程、AI 提示词、工具、公开公钥、校验脚本与截图。
   - **不含私钥。**
-  - SHA-256：`468B1CB7B992FBE0107E9C7130A64EA2646456C10A841BC90B667400B956E36F`
+  - SHA-256：`B507AF5BB0D4AE3E3DCB40814FA99CC05FBD68DCEE21CF82DDB05505BFDF5E00`
 - **单独卡文件**：[Z99LDR.BIN](https://github.com/aq86043/zs99-nova/releases/latest/download/Z99LDR.BIN) · [NOVALUTS.BIN](https://github.com/aq86043/zs99-nova/releases/latest/download/NOVALUTS.BIN) · [NOVAFILM.BIN](https://github.com/aq86043/zs99-nova/releases/latest/download/NOVAFILM.BIN) · [NOVAWM.BIN](https://github.com/aq86043/zs99-nova/releases/latest/download/NOVAWM.BIN)
 - **安装/升级教程**：[README_AI安装教程.md](./README_AI安装教程.md) · [AI_PROMPT.txt](./AI_PROMPT.txt)
 - **公开公钥**：[project_public_key.json](./project_public_key.json)
@@ -69,7 +69,7 @@
 
 ### 路线 A：已装过本项目，NOVA 能打开（v1.0.0 → v1.1.0）
 
-**不要重新刷 Flash。** 相机关机取出 SD 卡，把 v1.1.0 发布包 `payload` 目录里的四个文件复制到卡根并覆盖：
+**不要重新刷 Flash。** AI 会先请用户把 SD 卡插入电脑并告知实际盘符，确认 `DCIM` 存在后，在卡根创建 `NOVA 1.0版本备份文件 可自行删除`，把卡根现有的旧 `Z99LDR.BIN`、`NOVALUTS.BIN` 以及存在时的 `NOVAFILM.BIN`、`NOVAWM.BIN`、`NOVA.CFG`、`NOVA.NEW` 复制进去备份；若卡根没有 `LUTS`，再把发布包的 `payload\LUTS`（含放入 LUT 的说明 TXT）复制过去。完成备份后再用 v1.1.0 发布包 `payload` 目录里的四个文件覆盖卡根：
 
 ```text
 Z99LDR.BIN
@@ -102,7 +102,7 @@ NOVAWM.BIN
 1. 下载并解压 `ZS99_NOVA_AI_Install.zip`。
 2. 让 AI 先运行 `verify_release.ps1`，确认 **43 个文件** SHA-256 全部通过。
 3. AI 先判断路线：
-   - **已有 NOVA / loader**：只复制四个 `payload` 卡文件，**绝不运行 `--write` 或 `--send`**；
+   - **已有 NOVA / loader**：先插卡询问盘符并确认 `DCIM`；建立 `NOVA 1.0版本备份文件 可自行删除` 备份旧文件；按需补齐 `LUTS` 说明目录；再复制四个 `payload` 卡文件。**绝不运行 `--write` 或 `--send`**；
    - **纯原厂 V1.5**：按教程执行 `key`、`loader` 两次 Flash，再复制四个卡文件。
 4. AI 执行复制、`--write` 或 `--send` 前，必须说明目的、完整命令、预期输出和失败处理，并等待用户明确回复“确认执行”。
 5. 相机上的升级确认、按键操作由用户完成；任何哈希不符、USB 设备不是 `04DA:2370` 或现象不符，AI 必须立即停止。

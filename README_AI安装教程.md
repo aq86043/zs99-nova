@@ -88,26 +88,51 @@ python -c "import struct; print(struct.calcsize('P')); assert struct.calcsize('P
 
 ### 路线 A：相机以前装过本项目，NOVA 能打开（v1.0.0 → v1.1.0 升级）
 
-如果这台相机以前已经安装过 ZS99 NOVA，升级只需要替换 SD 卡根目录的四个 payload 文件，**不需要重新刷 Flash，也不要运行 key / loader 更新**：
+如果这台相机以前已经安装过 ZS99 NOVA，升级只需要替换 SD 卡根目录的四个 payload 文件，**不需要重新刷 Flash，也不要运行 key / loader 更新**。
 
-1. 相机关机，取出 SD 卡接电脑。确认盘符（下文以 `E:\` 为例，必须替换成实际盘符）。
-2. 保留卡根 `DCIM`、`LUTS`、`NOVA.CFG`、`NOVA.NEW`；确认卡根没有 `ZS99_V15.bin` 或其他 `.upd` 更新文件；按需先备份整张卡。
-3. 用 v1.1.0 发布包的四个文件覆盖到卡根：
+1. AI 先请用户把 SD 卡插入读卡器并接到电脑，然后询问实际盘符（下文以 `E:\` 为例，绝对不能自己猜盘符）。得到盘符后只读确认：
+   - 该盘是可移动卷且不是系统盘；
+   - 卡根存在 `DCIM`；
+   - 记录卡根现有的 `Z99LDR.BIN`、`NOVALUTS.BIN` 等文件。v1.0.0 的 `Z99LDR.BIN` SHA-256 为 `F163DD6BEC7C332155AEEEACA0F30510F761548AE510890FE361DA2F5DF32AA6`。
+2. **先备份旧版本文件**：在 SD 卡根创建文件夹 `NOVA 1.0版本备份文件 可自行删除`（名称含空格）。把卡根现有文件复制进去；不存在的文件跳过，不要因为缺少 `NOVAFILM.BIN` / `NOVAWM.BIN` 报错：
 
 ```powershell
-Copy-Item .\payload\Z99LDR.BIN    E:\Z99LDR.BIN    -Force
-Copy-Item .\payload\NOVALUTS.BIN  E:\NOVALUTS.BIN  -Force
-Copy-Item .\payload\NOVAFILM.BIN  E:\NOVAFILM.BIN  -Force
-Copy-Item .\payload\NOVAWM.BIN    E:\NOVAWM.BIN    -Force
+$sd = 'E:\'  # 必须替换为用户确认的盘符
+$backup = Join-Path $sd 'NOVA 1.0版本备份文件 可自行删除'
+New-Item -ItemType Directory -Force -Path $backup | Out-Null
+foreach ($n in 'Z99LDR.BIN','NOVALUTS.BIN','NOVAFILM.BIN','NOVAWM.BIN','NOVA.CFG','NOVA.NEW') {
+    $src = Join-Path $sd $n
+    if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $backup $n) -Force }
+}
 ```
 
-4. 核对卡根四个文件的哈希：
+备份文件夹位于 SD 卡根，不参与 NOVA 运行；用户确认 v1.1.0 稳定后可自行删除。需要回退 v1.0.0 时，把备份文件夹里的旧 `Z99LDR.BIN`、`NOVALUTS.BIN`（及当时存在的其它旧文件）复制回卡根即可。
+
+3. **准备 LUTS 模板目录**：v1.1.0 发布包含 `payload\LUTS\放LUT到这里.txt`。如果卡根没有 `LUTS`，把整个 `payload\LUTS` 复制到卡根；如果已经存在，保留用户的 `.CUB`、`.GXC`、`NAMES.TXT`，不要删除或覆盖，只在缺少说明文件时补一个 TXT 即可：
 
 ```powershell
-Get-FileHash E:\Z99LDR.BIN   -Algorithm SHA256
-Get-FileHash E:\NOVALUTS.BIN -Algorithm SHA256
-Get-FileHash E:\NOVAFILM.BIN -Algorithm SHA256
-Get-FileHash E:\NOVAWM.BIN   -Algorithm SHA256
+$luts = Join-Path $sd 'LUTS'
+if (-not (Test-Path -LiteralPath $luts)) {
+    Copy-Item -LiteralPath '.\payload\LUTS' -Destination $luts -Recurse
+}
+```
+
+4. 用 v1.1.0 发布包的四个文件覆盖到卡根（保留 `DCIM`、`NOVA.CFG`、`NOVA.NEW` 和 `LUTS`）：
+
+```powershell
+Copy-Item .\payload\Z99LDR.BIN    (Join-Path $sd 'Z99LDR.BIN')    -Force
+Copy-Item .\payload\NOVALUTS.BIN  (Join-Path $sd 'NOVALUTS.BIN')  -Force
+Copy-Item .\payload\NOVAFILM.BIN  (Join-Path $sd 'NOVAFILM.BIN')  -Force
+Copy-Item .\payload\NOVAWM.BIN    (Join-Path $sd 'NOVAWM.BIN')    -Force
+```
+
+5. 核对卡根四个文件的哈希：
+
+```powershell
+Get-FileHash (Join-Path $sd 'Z99LDR.BIN')   -Algorithm SHA256
+Get-FileHash (Join-Path $sd 'NOVALUTS.BIN') -Algorithm SHA256
+Get-FileHash (Join-Path $sd 'NOVAFILM.BIN') -Algorithm SHA256
+Get-FileHash (Join-Path $sd 'NOVAWM.BIN')   -Algorithm SHA256
 ```
 
 应为：
@@ -117,11 +142,10 @@ Get-FileHash E:\NOVAWM.BIN   -Algorithm SHA256
 - `NOVAFILM.BIN`：`56D02F11639FDF6D43AC219C5933CBA11D8590F637451066C42CF447B5B0D7DB`（52,504 B）
 - `NOVAWM.BIN`：`3FB0566F38FF8D00D37DA24B25AEC387E2319E88C87D9B6E5C397ECA874C3E04`（38,016 B）
 
-5. 安全弹出 SD 卡，装回相机；扣电池 + 拔卡冷复位 15–20 秒后插卡开机。
-6. 开机正常进入取景后，**长按 DISP 约 0.6–1 秒**。能看到 NOVA v1.1.0 主界面并进入胶片/微调，说明升级完成；跳到第 8 节“基本使用”。
+6. 安全弹出 SD 卡，装回相机；扣电池 + 拔卡冷复位 15–20 秒后插卡开机。
+7. 开机正常进入取景后，**长按 DISP 约 0.6–1 秒**。能看到 NOVA v1.1.0 主界面并进入胶片/微调，说明升级完成；跳到第 8 节“基本使用”。
 
 > 只缺少 `NOVAWM.BIN` 时水印会提示数据包缺失；只缺少 `NOVAFILM.BIN` 时徕卡/理光等扩展胶片可能无法正常加载；四个文件必须全部复制并核对哈希。
-
 ### 路线 B：纯原厂 ZS99 V1.5，或复制文件后长按 DISP 仍没有 NOVA
 
 说明相机 Flash 还没有项目 loader，需要按第 5 节完整执行一次首次安装。**如果是纯原厂机，不要先往卡里放 `Z99LDR.BIN`；先按第 5 节准备安装卡。**
@@ -268,13 +292,14 @@ Copy-Item .\payload\Z99LDR.BIN    E:\Z99LDR.BIN    -Force
 Copy-Item .\payload\NOVALUTS.BIN  E:\NOVALUTS.BIN  -Force
 Copy-Item .\payload\NOVAFILM.BIN  E:\NOVAFILM.BIN  -Force
 Copy-Item .\payload\NOVAWM.BIN    E:\NOVAWM.BIN    -Force
+if (-not (Test-Path -LiteralPath 'E:\LUTS')) { Copy-Item -LiteralPath '.\payload\LUTS' -Destination 'E:\LUTS' -Recurse }
 Get-FileHash E:\Z99LDR.BIN   -Algorithm SHA256
 Get-FileHash E:\NOVALUTS.BIN -Algorithm SHA256
 Get-FileHash E:\NOVAFILM.BIN -Algorithm SHA256
 Get-FileHash E:\NOVAWM.BIN   -Algorithm SHA256
 ```
 
-预期：
+预期（`LUTS` 目录只复制说明 TXT，不会删除已有 LUT 文件）：
 
 - `Z99LDR.BIN`：`08011B34012B45D9DCE370910065659173F91BAF1EBB5D469DF6CEA1756BA8D4`，**524,096 B**
 - `NOVALUTS.BIN`：`BD14ACF9EEC5BE24B6E6BA1F49C0D7B253EA66FE0B229AA640FE01D9875343A8`，**721,120 B**
@@ -399,6 +424,8 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 | 拔 USB 按 PLAYBACK 没出现升级提示 | 不进行更新，正常关机。检查卡根是否精确为 `ZS99_V15.bin`、哈希是否正确、是否有其他 `.bin/.upd`；重新按流程。 |
 | 相机报签名无效/版本错误 | 包损坏或不是 V1.5。不要继续；核对 SHA-256 和相机版本。 |
 | 升级后长按 DISP 没 NOVA | 确认四个文件 `Z99LDR.BIN`、`NOVALUTS.BIN`、`NOVAFILM.BIN`、`NOVAWM.BIN` 都在卡根且哈希正确；扣电池+拔卡 15–20 秒冷复位；长按约 1 秒。若仍无效，不要重复乱刷，记录现象。 |
+| `NOVA 1.0版本备份文件 可自行删除` 是什么？ | v1.1.0 AI 升级前自动保存的 v1.0 旧文件备份，不参与 NOVA 运行；确认 v1.1.0 稳定后可自行删除，需要回退时把其中旧文件复制回卡根。 |
+| 卡根没有 `LUTS` 文件夹 | 正常，内置 328 条 LUT 不需要它；只有使用卡上 LUT 才需要。v1.1.0 发布包的 `payload\LUTS` 内有说明 TXT，AI 会在不存在时创建，已有则保留用户 LUT。 |
 | 放入某版 payload 后开机黑屏/卡死 | 扣电池，取出 SD 卡，移走/改名 `Z99LDR.BIN`，再开机应回退原厂；把 payload 哈希和现象反馈给作者。 |
 | 彩色胶片没有效果/无法加载 | 卡根缺少或损坏 `NOVALUTS.BIN`；重新复制并核对哈希。 |
 | 徕卡/理光等扩展胶片缺失 | 卡根缺少或损坏 `NOVAFILM.BIN`；重新复制并核对哈希。 |
@@ -428,6 +455,8 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 12. **若用户相机已经装过本项目 / NOVA 能打开：只替换四个 `payload` 文件（Z99LDR.BIN、NOVALUTS.BIN、NOVAFILM.BIN、NOVAWM.BIN），绝不重复刷 key/loader。**
 13. 如用户要更新卡上 LUT，先提醒备份 `LUTS`；导入成功会删除已转换的源 `.CUB`。
 14. 发现任何哈希不符、设备异常、文件缺失或教程预期不一致，立即停止，不要自行寻找替代写入方法。
+15. 升级 v1.0 → v1.1 前，必须先请用户插卡并告知实际 SD 盘符，确认不是系统盘且卡根有 `DCIM`；未经用户确认不得创建目录、备份或覆盖文件。
+16. 覆盖四个新 payload 前，必须先把卡根现有旧文件复制到 `NOVA 1.0版本备份文件 可自行删除`；`LUTS` 已存在时绝不删除或覆盖用户的 `.CUB / .GXC / NAMES.TXT`。
 
 ---
 
