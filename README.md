@@ -38,9 +38,9 @@
 
 ## 界面截图
 
-| 主页（已加载 Ektar 100） | 主界面 FN2：HDF 气泡 |
+| 主页（已加载 Ektar 100） | HDF高光扩散柔化 |
 |---|---|
-| ![主页](./v11-home.png) | ![HDF 气泡](./v11-hdf-picker.png) |
+| ![主页](./v11-home.png) | ![HDF高光扩散柔化](./v11-hdf-diffusion.png) |
 | **微调：颗粒** | **微调：水印** |
 | ![颗粒](./v11-finetune-grain.png) | ![水印](./v11-finetune-watermark.png) |
 | **卡上 LUT 设置** | **胶片 · 徕卡 · 列表** |
