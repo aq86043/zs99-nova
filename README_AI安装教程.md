@@ -1,8 +1,10 @@
-# Panasonic DC-ZS99 NOVA v1.1.0 安装教程（AI 辅助执行版）
+# Panasonic DC-ZS99 NOVA v1.1.1 安装教程（AI 辅助执行版）
 
-> 适用机型：**Panasonic LUMIX DC-ZS99 / TZ99 同系 DC2242，官方固件 Ver.1.5**。当前发布版：**v1.1.0**。  
+> 适用机型：**Panasonic LUMIX DC-ZS99 / TZ99 同系 DC2242，官方固件 Ver.1.5**。当前发布版：**v1.1.1**。  
 > 本教程面向“用户 + AI 助手”共同安装：用户负责在相机上按键、确认升级和判断屏幕提示；AI 负责校验文件、准备 SD 卡、执行命令、检查输出并在异常时立即停下。  
 > 本发布包是个人/社区研究项目，与 Panasonic 无关，风险自担。
+
+> **v1.1.1 是 v1.1.0 的启动稳定性修复版。** 功能与 v1.1.0 相同，修复关机后拔出/重新插入 SD 卡时，首次开机取景约 1 秒后黑屏的问题。已经安装 v1.1.0 的用户不需要重刷 Flash，只需替换卡根 `Z99LDR.BIN`；v1.0.0 或更早用户按路线 A 备份后更新卡文件。
 
 ## 0. 先读：风险与硬性限制
 
@@ -28,7 +30,7 @@ ZS99_NOVA_AI_Install\
 ├─ verify_release.ps1            ← 发布文件完整性校验
 ├─ SHA256SUMS.txt                ← 所有发布文件的 SHA-256
 ├─ payload\                      ← 最终 SD 卡运行文件（升级时四个都要复制）
-│  ├─ Z99LDR.BIN                 ← NOVA 主体（524,096 B）
+│  ├─ Z99LDR.BIN                 ← NOVA 主体（524,128 B）
 │  ├─ NOVALUTS.BIN               ← 彩色胶片/内置 LUT 数据包（721,120 B）
 │  ├─ NOVAFILM.BIN               ← 徕卡/理光及扩展相机格调胶片表（52,504 B）
 │  ├─ NOVAWM.BIN                 ← 水印字体与图案数据包（38,016 B）
@@ -86,38 +88,43 @@ python -c "import struct; print(struct.calcsize('P')); assert struct.calcsize('P
 
 ## 4. 两条路线：先判断相机是否装过本项目的 loader
 
-### 路线 A：相机以前装过本项目，NOVA 能打开（v1.0.0 → v1.1.0 升级）
+### 路线 A：相机已装过本项目，NOVA 能打开（v1.0.0 / v1.1.0 → v1.1.1）
 
-如果这台相机以前已经安装过 ZS99 NOVA，升级只需要替换 SD 卡根目录的四个 payload 文件，**不需要重新刷 Flash，也不要运行 key / loader 更新**。
+如果这台相机以前已经安装过 ZS99 NOVA，升级 v1.1.1 **不需要重新刷 Flash，也不要运行 key / loader 更新**。v1.1.1 只修复启动时序，功能与 v1.1.0 相同。
 
 1. AI 先请用户把 SD 卡插入读卡器并接到电脑，然后询问实际盘符（下文以 `E:\` 为例，绝对不能自己猜盘符）。得到盘符后只读确认：
    - 该盘是可移动卷且不是系统盘；
    - 卡根存在 `DCIM`；
-   - 记录卡根现有的 `Z99LDR.BIN`、`NOVALUTS.BIN` 等文件。v1.0.0 的 `Z99LDR.BIN` SHA-256 为 `F163DD6BEC7C332155AEEEACA0F30510F761548AE510890FE361DA2F5DF32AA6`。
-2. **先备份旧版本文件**：在 SD 卡根创建文件夹 `NOVA 1.0版本备份文件 可自行删除`（名称含空格）。把卡根现有文件复制进去；不存在的文件跳过，不要因为缺少 `NOVAFILM.BIN` / `NOVAWM.BIN` 报错：
+   - 读取卡根现有 `Z99LDR.BIN` 的大小和 SHA-256，用它判断当前版本：
+     - **v1.1.1**：524,128 B，`CBF5A80A72F4EBA2D2884ABABA13BDE02C0E1CEC430D548FEB649E0CFFD3DEC4`；
+     - **v1.1.0**：524,096 B，`08011B34012B45D9DCE370910065659173F91BAF1EBB5D469DF6CEA1756BA8D4`；
+     - **v1.0.0**：496,232 B，`F163DD6BEC7C332155AEEEACA0F30510F761548AE510890FE361DA2F5DF32AA6`。
+
+2. **若已经是 v1.1.1**：说明无需更新，停止，不要覆盖任何文件。
+
+3. **若当前是 v1.1.0 → v1.1.1（只替换主程序）**：
+   - 在卡根新建备份目录 `NOVA 1.1.0版本备份文件 可自行删除`。若该目录已存在，不能静默覆盖，先询问用户是否保留旧备份或改用新目录名。
+   - 把卡根现有 `Z99LDR.BIN`、`NOVALUTS.BIN`、`NOVAFILM.BIN`、`NOVAWM.BIN`、`NOVA.CFG`、`NOVA.NEW` 复制到该备份目录；不存在的文件跳过。
+   - 备份完成后只覆盖一个新的主程序：
 
 ```powershell
 $sd = 'E:\'  # 必须替换为用户确认的盘符
-$backup = Join-Path $sd 'NOVA 1.0版本备份文件 可自行删除'
+$backup = Join-Path $sd 'NOVA 1.1.0版本备份文件 可自行删除'
 New-Item -ItemType Directory -Force -Path $backup | Out-Null
 foreach ($n in 'Z99LDR.BIN','NOVALUTS.BIN','NOVAFILM.BIN','NOVAWM.BIN','NOVA.CFG','NOVA.NEW') {
     $src = Join-Path $sd $n
     if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $backup $n) -Force }
 }
+Copy-Item .\payload\Z99LDR.BIN (Join-Path $sd 'Z99LDR.BIN') -Force
 ```
 
-备份文件夹位于 SD 卡根，不参与 NOVA 运行；用户确认 v1.1.0 稳定后可自行删除。需要回退 v1.0.0 时，把备份文件夹里的旧 `Z99LDR.BIN`、`NOVALUTS.BIN`（及当时存在的其它旧文件）复制回卡根即可。
+   - `NOVALUTS.BIN`、`NOVAFILM.BIN`、`NOVAWM.BIN` 保持不动；核对它们仍与下面的固定哈希一致，不要删除 `DCIM`、`LUTS`、`NOVA.CFG`、`NOVA.NEW`。
 
-3. **准备 LUTS 模板目录**：v1.1.0 发布包含 `payload\LUTS\放LUT到这里.txt`。如果卡根没有 `LUTS`，把整个 `payload\LUTS` 复制到卡根；如果已经存在，保留用户的 `.CUB`、`.GXC`、`NAMES.TXT`，不要删除或覆盖，只在缺少说明文件时补一个 TXT 即可：
-
-```powershell
-$luts = Join-Path $sd 'LUTS'
-if (-not (Test-Path -LiteralPath $luts)) {
-    Copy-Item -LiteralPath '.\payload\LUTS' -Destination $luts -Recurse
-}
-```
-
-4. 用 v1.1.0 发布包的四个文件覆盖到卡根（保留 `DCIM`、`NOVA.CFG`、`NOVA.NEW` 和 `LUTS`）：
+4. **若当前是 v1.0.0 或其他旧 NOVA（更新完整卡文件）**：
+   - 在卡根新建备份目录 `NOVA 1.0版本备份文件 可自行删除`。若同名目录已存在，先询问用户，不能直接覆盖已有备份。
+   - 备份卡根现有 `Z99LDR.BIN`、`NOVALUTS.BIN`、`NOVAFILM.BIN`、`NOVAWM.BIN`、`NOVA.CFG`、`NOVA.NEW`；不存在的文件跳过。
+   - 如果卡根没有 `LUTS`，把发布包的 `payload\LUTS`（含放入 LUT 的说明 TXT）复制到卡根；如果已有 `LUTS`，保留用户的 `.CUB`、`.GXC`、`NAMES.TXT`，绝不删除或覆盖。
+   - 备份完成后，把 v1.1.1 发布包 `payload` 内的四个运行文件覆盖到卡根：
 
 ```powershell
 Copy-Item .\payload\Z99LDR.BIN    (Join-Path $sd 'Z99LDR.BIN')    -Force
@@ -126,7 +133,7 @@ Copy-Item .\payload\NOVAFILM.BIN  (Join-Path $sd 'NOVAFILM.BIN')  -Force
 Copy-Item .\payload\NOVAWM.BIN    (Join-Path $sd 'NOVAWM.BIN')    -Force
 ```
 
-5. 核对卡根四个文件的哈希：
+5. 核对卡根四个文件的大小与 SHA-256：
 
 ```powershell
 Get-FileHash (Join-Path $sd 'Z99LDR.BIN')   -Algorithm SHA256
@@ -137,15 +144,14 @@ Get-FileHash (Join-Path $sd 'NOVAWM.BIN')   -Algorithm SHA256
 
 应为：
 
-- `Z99LDR.BIN`：`08011B34012B45D9DCE370910065659173F91BAF1EBB5D469DF6CEA1756BA8D4`（524,096 B）
+- `Z99LDR.BIN`：`CBF5A80A72F4EBA2D2884ABABA13BDE02C0E1CEC430D548FEB649E0CFFD3DEC4`（524,128 B）
 - `NOVALUTS.BIN`：`BD14ACF9EEC5BE24B6E6BA1F49C0D7B253EA66FE0B229AA640FE01D9875343A8`（721,120 B）
 - `NOVAFILM.BIN`：`56D02F11639FDF6D43AC219C5933CBA11D8590F637451066C42CF447B5B0D7DB`（52,504 B）
 - `NOVAWM.BIN`：`3FB0566F38FF8D00D37DA24B25AEC387E2319E88C87D9B6E5C397ECA874C3E04`（38,016 B）
 
-6. 安全弹出 SD 卡，装回相机；扣电池 + 拔卡冷复位 15–20 秒后插卡开机。
-7. 开机正常进入取景后，**长按 DISP 约 0.6–1 秒**。能看到 NOVA v1.1.0 主界面并进入胶片/微调，说明升级完成；跳到第 8 节“基本使用”。
+6. 安全弹出 SD 卡并装回相机。升级后首次启动请等约 5–8 秒让原厂启动和 NOVA 延迟恢复完成；正常取景后长按 DISP 约 0.6–1 秒，应能进入 NOVA v1.1.1 主界面并进入胶片/微调。
 
-> 只缺少 `NOVAWM.BIN` 时水印会提示数据包缺失；只缺少 `NOVAFILM.BIN` 时徕卡/理光等扩展胶片可能无法正常加载；四个文件必须全部复制并核对哈希。
+> v1.1.1 专门修复“关机 → 拔出 SD 卡 → 插回 → 首次开机约 1 秒后黑屏”的时序问题：NOVA 现在会等原厂启动稳定 3 秒后再安装相机钩子。v1.1.0 用户只需替换 `Z99LDR.BIN`；v1.0.0 用户仍复制四个文件。
 ### 路线 B：纯原厂 ZS99 V1.5，或复制文件后长按 DISP 仍没有 NOVA
 
 说明相机 Flash 还没有项目 loader，需要按第 5 节完整执行一次首次安装。**如果是纯原厂机，不要先往卡里放 `Z99LDR.BIN`；先按第 5 节准备安装卡。**
@@ -301,7 +307,7 @@ Get-FileHash E:\NOVAWM.BIN   -Algorithm SHA256
 
 预期（`LUTS` 目录只复制说明 TXT，不会删除已有 LUT 文件）：
 
-- `Z99LDR.BIN`：`08011B34012B45D9DCE370910065659173F91BAF1EBB5D469DF6CEA1756BA8D4`，**524,096 B**
+- `Z99LDR.BIN`：`CBF5A80A72F4EBA2D2884ABABA13BDE02C0E1CEC430D548FEB649E0CFFD3DEC4`，**524,128 B**
 - `NOVALUTS.BIN`：`BD14ACF9EEC5BE24B6E6BA1F49C0D7B253EA66FE0B229AA640FE01D9875343A8`，**721,120 B**
 - `NOVAFILM.BIN`：`56D02F11639FDF6D43AC219C5933CBA11D8590F637451066C42CF447B5B0D7DB`，**52,504 B**
 - `NOVAWM.BIN`：`3FB0566F38FF8D00D37DA24B25AEC387E2319E88C87D9B6E5C397ECA874C3E04`，**38,016 B**
@@ -348,7 +354,7 @@ KODAK50=柯达50
 ```text
 SD 卡根\
 ├─ DCIM\
-├─ Z99LDR.BIN         ← 必须，NOVA v1.1.0 主体
+├─ Z99LDR.BIN         ← 必须，NOVA v1.1.1 主体
 ├─ NOVALUTS.BIN       ← 必须，彩色胶片与内置 LUT 数据包
 ├─ NOVAFILM.BIN       ← 必须，徕卡/理光等扩展胶片表
 ├─ NOVAWM.BIN         ← 必须，水印字体与图案数据包
@@ -424,8 +430,8 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 | 拔 USB 按 PLAYBACK 没出现升级提示 | 不进行更新，正常关机。检查卡根是否精确为 `ZS99_V15.bin`、哈希是否正确、是否有其他 `.bin/.upd`；重新按流程。 |
 | 相机报签名无效/版本错误 | 包损坏或不是 V1.5。不要继续；核对 SHA-256 和相机版本。 |
 | 升级后长按 DISP 没 NOVA | 确认四个文件 `Z99LDR.BIN`、`NOVALUTS.BIN`、`NOVAFILM.BIN`、`NOVAWM.BIN` 都在卡根且哈希正确；扣电池+拔卡 15–20 秒冷复位；长按约 1 秒。若仍无效，不要重复乱刷，记录现象。 |
-| `NOVA 1.0版本备份文件 可自行删除` 是什么？ | v1.1.0 AI 升级前自动保存的 v1.0 旧文件备份，不参与 NOVA 运行；确认 v1.1.0 稳定后可自行删除，需要回退时把其中旧文件复制回卡根。 |
-| 卡根没有 `LUTS` 文件夹 | 正常，内置 328 条 LUT 不需要它；只有使用卡上 LUT 才需要。v1.1.0 发布包的 `payload\LUTS` 内有说明 TXT，AI 会在不存在时创建，已有则保留用户 LUT。 |
+| `NOVA 1.0版本备份文件 可自行删除` 是什么？ | v1.1.1 AI 升级前自动保存的 v1.0 旧文件备份，不参与 NOVA 运行；确认 v1.1.1 稳定后可自行删除，需要回退时把其中旧文件复制回卡根。 |
+| 卡根没有 `LUTS` 文件夹 | 正常，内置 328 条 LUT 不需要它；只有使用卡上 LUT 才需要。v1.1.1 发布包的 `payload\LUTS` 内有说明 TXT，AI 会在不存在时创建，已有则保留用户 LUT。 |
 | 放入某版 payload 后开机黑屏/卡死 | 扣电池，取出 SD 卡，移走/改名 `Z99LDR.BIN`，再开机应回退原厂；把 payload 哈希和现象反馈给作者。 |
 | 彩色胶片没有效果/无法加载 | 卡根缺少或损坏 `NOVALUTS.BIN`；重新复制并核对哈希。 |
 | 徕卡/理光等扩展胶片缺失 | 卡根缺少或损坏 `NOVAFILM.BIN`；重新复制并核对哈希。 |
@@ -434,14 +440,14 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 | 导入卡上 LUT 后源 `.CUB` 不见了 | 正常：成功转换为 `LUTnn.GX3` 后会删除源 `.CUB`；所以导入前要备份整个 `LUTS`。 |
 | 切换输入基底会退出 NOVA | 这是旧版问题；确认 `Z99LDR.BIN` SHA-256 为 `08011B34...`。 |
 | 设置重启后恢复默认 | 退出 NOVA 后至少等 1–2 秒再关机；确认卡没有写保护、空间充足。 |
-| HDF/颗粒/水印连拍花屏或有异常 | 关闭 `HDF`、`颗粒`、`水印与参数` 后再连拍；v1.1.0 已修复全关时常驻 JPEG 钩子和重叠请求打断在途任务的问题。 |
+| HDF/颗粒/水印连拍花屏或有异常 | 关闭 `HDF`、`颗粒`、`水印与参数` 后再连拍；v1.1.1 已修复全关时常驻 JPEG 钩子和重叠请求打断在途任务的问题。 |
 | LUMIX 分类只有 14 项且没有“相机原厂格调” | 正常。选中任意胶片后再按确认即可卸载，不需要伪胶片项。 |
 
 ---
 
 ## 11. 给 AI 助手的执行约束（必须遵守）
 
-1. **先完整阅读本文件**，再开始任何操作；不要凭记忆改路径、包名或哈希。当前版本为 **ZS99 NOVA v1.1.0**。
+1. **先完整阅读本文件**，再开始任何操作；不要凭记忆改路径、包名或哈希。当前版本为 **ZS99 NOVA v1.1.1**。
 2. 先运行 `verify_release.ps1`。任何哈希/文件缺失都必须停止。
 3. 先向用户确认第 2 节的 5 项。没有确认相机为 DC-ZS99、Ver.1.5、电池满、照片已备份、SD 卡为相机格式化卡时，不执行 Flash 安装。
 4. **未经用户明确同意，不运行任何带 `--write` 或 `--send` 的命令。** 每一步先说明目的、命令和预期输出，再等用户确认。
@@ -452,11 +458,11 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 9. `zs99_pubkey_patch_probe.py --apply` 只影响本次供电 RAM。成功后到相机完成更新重启前，必须提醒用户保持供电并不要拔线/拔电池。
 10. 每次 Flash 更新后，先让用户确认相机可以正常开机、拍照、回放，再做下一步。任何报错、黑屏、提示不符或 drifts 都立即停止。
 11. 不要把 `zs99_pubkey_patch_probe.py --restore` 当成完整卸载；完整卸载只能走 `zs99_card_prepare.py --step restore` 的 `restore` 包。
-12. **若用户相机已经装过本项目 / NOVA 能打开：只替换四个 `payload` 文件（Z99LDR.BIN、NOVALUTS.BIN、NOVAFILM.BIN、NOVAWM.BIN），绝不重复刷 key/loader。**
+12. **若用户相机已经装过本项目 / NOVA 能打开：绝不重复刷 key/loader。先用卡根 `Z99LDR.BIN` 哈希判断版本：v1.1.0 只替换 `payload\Z99LDR.BIN`；v1.0.0 或其他旧 NOVA 在备份后替换四个 `payload` 文件；已是 v1.1.1 则停止。**
 13. 如用户要更新卡上 LUT，先提醒备份 `LUTS`；导入成功会删除已转换的源 `.CUB`。
 14. 发现任何哈希不符、设备异常、文件缺失或教程预期不一致，立即停止，不要自行寻找替代写入方法。
-15. 升级 v1.0 → v1.1 前，必须先请用户插卡并告知实际 SD 盘符，确认不是系统盘且卡根有 `DCIM`；未经用户确认不得创建目录、备份或覆盖文件。
-16. 覆盖四个新 payload 前，必须先把卡根现有旧文件复制到 `NOVA 1.0版本备份文件 可自行删除`；`LUTS` 已存在时绝不删除或覆盖用户的 `.CUB / .GXC / NAMES.TXT`。
+15. 升级前必须先请用户插卡并告知实际 SD 盘符，确认不是系统盘且卡根有 `DCIM`；未经用户确认不得创建目录、备份或覆盖文件。
+16. v1.1.0 用户：先备份到 `NOVA 1.1.0版本备份文件 可自行删除`，只替换 `Z99LDR.BIN`。v1.0.0 或其他旧用户：先备份到 `NOVA 1.0版本备份文件 可自行删除`，再更新卡文件；任何同名备份目录已存在时先询问，不得覆盖旧备份；`LUTS` 已存在时绝不删除或覆盖用户的 `.CUB / .GXC / NAMES.TXT`。
 
 ---
 
@@ -464,7 +470,7 @@ python -B .\zs99_tools\zs99_card_prepare.py --step restore --sd E:\ --write
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `payload\Z99LDR.BIN` | 524,096 B | `08011B34012B45D9DCE370910065659173F91BAF1EBB5D469DF6CEA1756BA8D4` |
+| `payload\Z99LDR.BIN` | 524,128 B | `CBF5A80A72F4EBA2D2884ABABA13BDE02C0E1CEC430D548FEB649E0CFFD3DEC4` |
 | `payload\NOVALUTS.BIN` | 721,120 B | `BD14ACF9EEC5BE24B6E6BA1F49C0D7B253EA66FE0B229AA640FE01D9875343A8` |
 | `payload\NOVAFILM.BIN` | 52,504 B | `56D02F11639FDF6D43AC219C5933CBA11D8590F637451066C42CF447B5B0D7DB` |
 | `payload\NOVAWM.BIN` | 38,016 B | `3FB0566F38FF8D00D37DA24B25AEC387E2319E88C87D9B6E5C397ECA874C3E04` |
